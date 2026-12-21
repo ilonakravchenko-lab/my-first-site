@@ -1,0 +1,102 @@
+
+const form = document.getElementById("registrationForm");
+
+const name = document.getElementById("name");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
+const terms = document.getElementById("terms");
+
+const fields = [name, email, password, confirmPassword];
+
+function validate(field) {
+    let error = "";
+    
+    if (field === name && field.value.trim().length < 2) {
+        error = "Введіть мінімум 2 символи";
+    }
+
+    if (field === email &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value)) {
+        error = "Введіть правильний Email";
+    }
+
+    if (field === password && field.value.length < 6) {
+        error = "Пароль має містити мінімум 6 символів";
+    }
+
+    if (field === confirmPassword &&
+        field.value !== password.value) {
+        error = "Паролі не збігаються";
+    }
+
+    const errorId = {
+        name: "nameError",
+        email: "emailError",
+        password: "passwordError",
+        confirmPassword: "confirmError"
+    };
+
+    document.getElementById(errorId[field.id]).textContent = error;
+
+    field.classList.toggle("invalid", !!error);
+    field.classList.toggle("valid", !error);
+
+    return !error;
+}
+
+// Подія input
+fields.forEach(field => {
+    field.addEventListener("input", () => {
+        validate(field);
+
+        if (field === password && confirmPassword.value) {
+            validate(confirmPassword);
+        }
+    });
+
+    // Подія blur
+    field.addEventListener("blur", () => {
+        validate(field);
+    });
+});
+
+// Подія submit
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let valid = true;
+
+    fields.forEach(field => {
+        if (!validate(field)) valid = false;
+    });
+
+    const termsError = document.getElementById("termsError");
+
+    if (!terms.checked) {
+        termsError.textContent = "Потрібно погодитися з умовами";
+        valid = false;
+    } else {
+        termsError.textContent = "";
+    }
+
+    if (valid) {
+        document.getElementById("success").textContent =
+            "Форму успішно заповнено!";
+    }
+});
+
+// Подія click
+document.getElementById("clearBtn").addEventListener("click", () => {
+    form.reset();
+
+    fields.forEach(field => {
+        field.classList.remove("valid", "invalid");
+    });
+
+    document.querySelectorAll("small").forEach(error => {
+        error.textContent = "";
+    });
+
+    document.getElementById("success").textContent = "";
+});
